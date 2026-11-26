@@ -1,0 +1,28 @@
+openapi: "3.0.1"
+
+info:
+  title: "Contentful RAG Ingestion API"
+  version: "1.0"
+
+paths:
+  /webhook/contentful:
+    post:
+      responses:
+        default:
+          description: "SQS integration response"
+
+      x-amazon-apigateway-integration:
+        integrationSubtype: "SQS-SendMessage"
+        credentials:
+          Fn::GetAtt:
+            - MyHttpApiRole
+            - Arn
+        requestParameters:
+          QueueUrl:
+            Ref: MySqsQueue
+          MessageBody: "$request.body"
+        payloadFormatVersion: "1.0"
+        type: "aws_proxy"
+        connectionType: "INTERNET"
+
+x-amazon-apigateway-importexport-version: "1.0"
